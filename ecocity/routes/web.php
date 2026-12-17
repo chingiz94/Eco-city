@@ -91,3 +91,7 @@ use App\Http\Controllers\StatusController;
 foreach (['status', 'attendance'] as $action) {
     Route::post('/events/{id}/'.$action, [StatusController::class, 'update'])->whereNumber('id')->middleware(['auth', 'can:admin']);
 }
+use App\Http\Controllers\RegistrationController;
+
+Route::post('/events/{id}/registrations', [RegistrationController::class, 'store'])->middleware(['auth', 'can:volunteer'])->whereNumber('id');
+Route::delete('/events/{id}/registrations/{reg}', [RegistrationController::class, 'cancel'])->middleware('auth')->whereNumber(['id', 'reg']);
