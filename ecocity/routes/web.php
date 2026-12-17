@@ -77,3 +77,21 @@ Route::middleware('auth')->controller(InviteController::class)->group(function (
     Route::post('/teams/{id}/invites', 'create');
     Route::post('/teams/{id}/invites/{invite}', 'revoke');
 });
+use App\Http\Controllers\EventController;
+
+Route::middleware(['auth', 'can:admin'])->prefix('events')->controller(EventController::class)->group(function () {
+    Route::get('/new', 'form');
+    Route::get('/{id}/edit', 'form')->whereNumber('id');
+    Route::post('/', 'save');
+    Route::post('/{id}', 'save')->whereNumber('id');
+    Route::delete('/{id}', 'delete')->whereNumber('id');
+});
+use App\Http\Controllers\StatusController;
+
+foreach (['status', 'attendance'] as $action) {
+    Route::post('/events/{id}/'.$action, [StatusController::class, 'update'])->whereNumber('id')->middleware(['auth', 'can:admin']);
+}
+use App\Http\Controllers\RegistrationController;
+
+Route::post('/events/{id}/registrations', [RegistrationController::class, 'store'])->middleware(['auth', 'can:volunteer'])->whereNumber('id');
+Route::delete('/events/{id}/registrations/{reg}', [RegistrationController::class, 'cancel'])->middleware('auth')->whereNumber(['id', 'reg']);
