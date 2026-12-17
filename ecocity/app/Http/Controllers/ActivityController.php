@@ -50,6 +50,6 @@ class ActivityController extends Controller
         $entities = DB::table('audits')->distinct()->pluck('entity', 'entity');
         $actions = DB::table('audits')->distinct()->pluck('action', 'action');
 
-        return view('audit',compact('items','entities','actions'));
+        return view('audit', compact('items', 'entities', 'actions'));
     }
 }

@@ -62,6 +62,6 @@ class InviteController extends Controller
             return $i->team_id;
         }, 5);
 
-        return redirect("/teams/$id")->with('ok','Вы вступили в команду.');
+        return redirect("/teams/$id")->with('ok', 'Вы вступили в команду.');
     }
 }

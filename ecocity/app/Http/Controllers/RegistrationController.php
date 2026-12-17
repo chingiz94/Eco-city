@@ -25,6 +25,6 @@ class RegistrationController extends Controller
         Gate::authorize('account');
         $service->cancel($id, $reg, $r->validated('reason'));
 
-        return back()->with('ok','Регистрация отменена.');
+        return back()->with('ok', 'Регистрация отменена.');
     }
 }

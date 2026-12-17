@@ -87,6 +87,6 @@ class MembershipTest extends PlatformCase
         $this->loginAs(1)->post('/teams/1/requests/2', ['decision' => 'approve'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('requests', ['id' => 3, 'state' => 'void']);
         $this->assertSame(13, RegistrationService::seats(1));
-        $this->assertDatabaseHas('participants',['registration_id' => 5, 'user_id' => 28]);
+        $this->assertDatabaseHas('participants', ['registration_id' => 5, 'user_id' => 28]);
     }
 }

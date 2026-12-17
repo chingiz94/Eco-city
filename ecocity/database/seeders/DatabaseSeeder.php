@@ -77,7 +77,7 @@ class DatabaseSeeder extends Seeder
             $add('applications', ['team' => $team, 'name' => ['Анна Степанова', 'Егор Иванов', 'Зарина Ким', $names[28], 'Алиса Зуева'][$i], 'email' => ($i === 3 ? 'user29' : 'guest'.$i).'@ecocity.wsk', 'phone' => $i === 3 ? '+77010001029' : '+7702000100'.$i, 'availability' => '["Выходные дни"]', 'direction_id' => 1, 'state' => ['pending', 'pending', 'pending', 'approved', 'rejected'][$i], 'user_id' => $i === 3 ? 29 : null, 'reason' => $i === 4 ? 'Данные не подтверждены' : null]);
         }
         foreach (['Заявка на вступление в команду', 'Вы в листе ожидания', 'Регистрация в парке подтверждена'] as $i => $message) {
-            $add('notices',['message' => $message, 'seen' => $i === 2, 'user_id' => 1]);
+            $add('notices', ['message' => $message, 'seen' => $i === 2, 'user_id' => 1]);
         }
     }
 }
