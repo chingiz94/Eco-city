@@ -109,3 +109,10 @@ Route::middleware(['auth', 'can:admin'])->controller(UserController::class)->gro
     Route::get('/users/export.csv', 'index');
     Route::match(['POST', 'DELETE'], '/users/{id}/block', 'block')->whereNumber('id');
 });
+use App\Http\Controllers\ReportController;
+
+Route::middleware(['auth', 'can:admin'])->controller(ReportController::class)->group(function () {
+    Route::get('/reports', 'index');
+    Route::get('/reports/events/{id}.csv', 'show')->whereNumber('id');
+    Route::get('/reports/events/{id}', 'show')->whereNumber('id');
+});
