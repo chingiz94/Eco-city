@@ -95,3 +95,24 @@ use App\Http\Controllers\RegistrationController;
 
 Route::post('/events/{id}/registrations', [RegistrationController::class, 'store'])->middleware(['auth', 'can:volunteer'])->whereNumber('id');
 Route::delete('/events/{id}/registrations/{reg}', [RegistrationController::class, 'cancel'])->middleware('auth')->whereNumber(['id', 'reg']);
+use App\Http\Controllers\ActivityController;
+
+Route::middleware('auth')->controller(ActivityController::class)->group(function () {
+    Route::get('/notifications', 'notifications');
+    Route::post('/notifications/read/{id?}', 'read')->whereNumber('id');
+    Route::get('/audit', 'audit')->middleware('can:admin');
+});
+use App\Http\Controllers\UserController;
+
+Route::middleware(['auth', 'can:admin'])->controller(UserController::class)->group(function () {
+    Route::get('/users', 'index');
+    Route::get('/users/export.csv', 'index');
+    Route::match(['POST', 'DELETE'], '/users/{id}/block', 'block')->whereNumber('id');
+});
+use App\Http\Controllers\ReportController;
+
+Route::middleware(['auth', 'can:admin'])->controller(ReportController::class)->group(function () {
+    Route::get('/reports', 'index');
+    Route::get('/reports/events/{id}.csv', 'show')->whereNumber('id');
+    Route::get('/reports/events/{id}', 'show')->whereNumber('id');
+});
