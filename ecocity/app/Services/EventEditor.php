@@ -42,7 +42,7 @@ class EventEditor extends Platform
                 }
                 if (array_intersect(['starts', 'ends', 'address'], array_keys($changes))) {
                     $ids = DB::table('registrations as r')->join('participants as p', 'p.registration_id', 'r.id')->where('event_id', $id)->where('state', 'confirmed')->pluck('user_id');
-                    Journal::tell($ids, "Изменилось время или место мероприятия «$old->name». Проверьте карточку.");
+                    Journal::tell($ids, "Изменилось время или место мероприятия «{$old->name}». Проверьте карточку.");
                 }
                 if ($data['capacity'] > $old->capacity) {
                     RegistrationService::promote(self::lock('events', $id));
@@ -67,7 +67,7 @@ class EventEditor extends Platform
             if ($event->picture) {
                 DB::afterCommit(fn () => Pictures::remove($event->picture));
             }
-            Journal::record('Удаление','events',$id,$event);
+            Journal::record('Удаление', 'events', $id, $event);
         });
     }
 }
