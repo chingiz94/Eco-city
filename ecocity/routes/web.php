@@ -20,7 +20,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile', [AccountController::class, 'update']);
     Route::view('/profile/password', 'auth', ['title' => 'Смена пароля']);
     Route::post('/profile/password', [AccountController::class, 'password']);
-    Route::redirect('/teams', '/profile');
 });
 use App\Http\Controllers\ApplicationController;
 
@@ -55,4 +54,26 @@ Route::get('/sitemap.xml', function () {
     $xml->endDocument();
 
     return response($xml->outputMemory(), 200, ['Content-Type' => 'application/xml']);
+});
+use App\Http\Controllers\TeamController;
+
+Route::middleware('auth')->prefix('teams')->controller(TeamController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::get('/new', 'form');
+    Route::post('/', 'save')->middleware('can:volunteer');
+    Route::get('/{id}', 'show')->whereNumber('id');
+    Route::get('/{id}/edit', 'form')->whereNumber('id');
+    Route::post('/{id}', 'save')->whereNumber('id')->middleware('can:captain,id');
+    Route::match(['POST', 'DELETE'], '/{id}/requests', 'apply');
+    Route::post('/{id}/requests/{item}', 'review')->middleware('can:captain,id');
+    Route::post('/{id}/transfer/{user}', 'transfer')->middleware('can:captain,id');
+    Route::post('/{id}/remove/{user}', 'remove');
+});
+use App\Http\Controllers\InviteController;
+
+Route::get('/invite/{token}', [InviteController::class, 'show']);
+Route::middleware('auth')->controller(InviteController::class)->group(function () {
+    Route::post('/invite/{token}', 'accept');
+    Route::post('/teams/{id}/invites', 'create');
+    Route::post('/teams/{id}/invites/{invite}', 'revoke');
 });
