@@ -1,9 +1,13 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome');
+Route::get('/', [SiteController::class, 'home']);
+Route::get('/about', [SiteController::class, 'about']);
+Route::get('/events', [SiteController::class, 'events']);
+Route::get('/events/{id}', [SiteController::class, 'show'])->whereNumber('id');
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'auth', ['title' => 'Вход'])->name('login');
     Route::view('/register', 'auth', ['title' => 'Регистрация']);
@@ -16,5 +20,39 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile', [AccountController::class, 'update']);
     Route::view('/profile/password', 'auth', ['title' => 'Смена пароля']);
     Route::post('/profile/password', [AccountController::class, 'password']);
-    Route::redirect('/teams','/profile');
+    Route::redirect('/teams', '/profile');
+});
+use App\Http\Controllers\ApplicationController;
+
+Route::view('/volunteer', 'volunteer');
+Route::view('/volunteer/thanks', 'thanks');
+Route::post('/volunteer', [ApplicationController::class, 'store'])->middleware('guest');
+Route::middleware(['auth', 'can:admin'])->group(function () {
+    Route::get('/applications', [ApplicationController::class, 'index']);
+    Route::post('/applications/{id}', [ApplicationController::class, 'review'])->whereNumber('id');
+});
+Route::get('/sitemap.xml', function () {
+    $xml = new XMLWriter;
+    $xml->openMemory();
+    $xml->startDocument('1.0', 'UTF-8');
+    $xml->startElement('urlset');
+    $xml->writeAttribute('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+    $add = function ($path, $modified = null) use ($xml) {
+        $xml->startElement('url');
+        $xml->writeElement('loc', url($path));
+        if ($modified) {
+            $xml->writeElement('lastmod', date('c', strtotime($modified)));
+        }
+        $xml->endElement();
+    };
+    foreach (['/', '/events', '/about', '/volunteer'] as $path) {
+        $add($path);
+    }
+    foreach (DB::table('events')->where('state', '!=', 'draft')->cursor() as $event) {
+        $add('/events/'.$event->id, $event->updated_at);
+    }
+    $xml->endElement();
+    $xml->endDocument();
+
+    return response($xml->outputMemory(), 200, ['Content-Type' => 'application/xml']);
 });
