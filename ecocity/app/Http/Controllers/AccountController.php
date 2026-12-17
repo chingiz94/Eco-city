@@ -53,6 +53,7 @@ class AccountController extends Controller
     public function logout(Request $r)
     {
         Gate::authorize('account');
+        Journal::record('Выход', 'users', Auth::id());
         Auth::logout();
         $r->session()->invalidate();
         $r->session()->regenerateToken();
