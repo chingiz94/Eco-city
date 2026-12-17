@@ -102,3 +102,10 @@ Route::middleware('auth')->controller(ActivityController::class)->group(function
     Route::post('/notifications/read/{id?}', 'read')->whereNumber('id');
     Route::get('/audit', 'audit')->middleware('can:admin');
 });
+use App\Http\Controllers\UserController;
+
+Route::middleware(['auth', 'can:admin'])->controller(UserController::class)->group(function () {
+    Route::get('/users', 'index');
+    Route::get('/users/export.csv', 'index');
+    Route::match(['POST', 'DELETE'], '/users/{id}/block', 'block')->whereNumber('id');
+});
