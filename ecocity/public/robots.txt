@@ -1,2 +1,14 @@
 User-agent: *
-Disallow:
+Disallow: /profile
+Disallow: /teams
+Disallow: /users
+Disallow: /audit
+Disallow: /reports
+Disallow: /applications
+Disallow: /invite/
+Disallow: /notifications
+Disallow: /login
+Disallow: /register
+Disallow: /events/new
+Disallow: /volunteer/thanks
+Sitemap: /sitemap.xml
