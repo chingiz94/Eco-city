@@ -1,1 +1,4 @@
-<!doctype html><html lang="ru"><title>EcoCity</title><h1>EcoCity</h1></html>
+@extends('layout',['title'=>'EcoCity'])
+@section('body')
+<h1>Сделаем Астану чище вместе</h1>
+@endsection

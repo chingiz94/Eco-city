@@ -1,7 +1,20 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::view('/', 'welcome');
+Route::middleware('guest')->group(function () {
+    Route::view('/login', 'auth', ['title' => 'Вход'])->name('login');
+    Route::view('/register', 'auth', ['title' => 'Регистрация']);
+    Route::post('/login', [AccountController::class, 'login']);
+    Route::post('/register', [AccountController::class, 'register']);
+});
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AccountController::class, 'logout']);
+    Route::get('/profile', [AccountController::class, 'profile']);
+    Route::post('/profile', [AccountController::class, 'update']);
+    Route::view('/profile/password', 'auth', ['title' => 'Смена пароля']);
+    Route::post('/profile/password', [AccountController::class, 'password']);
+    Route::redirect('/teams','/profile');
 });
