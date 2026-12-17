@@ -58,7 +58,7 @@ class RegistrationService extends Platform
             self::snapshot($reg->id, $ids);
             self::change($reg, 'confirmed');
             $free -= $ids->count();
-            Journal::tell($ids, "Из листа ожидания подтверждена регистрация на «$event->name».");
+            Journal::tell($ids, "Из листа ожидания подтверждена регистрация на «{$event->name}».");
         }
     }
 
@@ -116,7 +116,7 @@ class RegistrationService extends Platform
             self::snapshot($reg, $ids);
             Journal::record('Регистрация команды', 'registrations', $reg, [], $data);
             if ($state === 'confirmed') {
-                Journal::tell($ids, "Регистрация на «$event->name» подтверждена.");
+                Journal::tell($ids, "Регистрация на «{$event->name}» подтверждена.");
             }
 
             return $state;
@@ -135,10 +135,10 @@ class RegistrationService extends Platform
                 Gate::authorize('captain', $team);
                 self::window($event);
             }
-            self::check($reg->active_team && in_array($event->state,['open', 'closed']), 'Регистрацию нельзя отменить.');
-            self::change($reg,$admin ? 'excluded' : 'cancelled',$reason);
+            self::check($reg->active_team && in_array($event->state, ['open', 'closed']), 'Регистрацию нельзя отменить.');
+            self::change($reg, $admin ? 'excluded' : 'cancelled', $reason);
             if ($admin) {
-                Journal::tell(self::members($team)->pluck('user_id'),"Команда исключена из «$event->name». $reason");
+                Journal::tell(self::members($team)->pluck('user_id'), "Команда исключена из «{$event->name}». $reason");
             }
             self::promote($event);
         }, 5);

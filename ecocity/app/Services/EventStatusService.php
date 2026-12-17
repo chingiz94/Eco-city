@@ -34,7 +34,7 @@ class EventStatusService extends Platform
             if ($next === EventState::Cancelled) {
                 self::check(mb_strlen($comment ?? '') >= 10, 'Укажите причину отмены (от 10 символов).');
                 $changes['reason'] = $comment;
-                $message = "Мероприятие «$e->name» отменено. $comment";
+                $message = "Мероприятие «{$e->name}» отменено. $comment";
                 $users = DB::table('participants as p')->join('users as u', 'u.id', 'p.user_id')->whereIn('registration_id', $active->pluck('id'))->pluck('u.email', 'u.id');
                 Journal::tell($users->keys(), $message);
                 foreach ($users as $email) {
@@ -48,12 +48,12 @@ class EventStatusService extends Platform
                 $changes['closed_deadline'] = $e->closes;
                 foreach ($active->where('state', 'waiting') as $reg) {
                     RegistrationService::change($reg, 'expired');
-                    Journal::tell(self::members($reg->team_id)->where('captain', 1)->pluck('user_id'), "Лист ожидания «$e->name» истёк.");
+                    Journal::tell(self::members($reg->team_id)->where('captain', 1)->pluck('user_id'), "Лист ожидания «{$e->name}» истёк.");
                 }
             }
             if ($next !== EventState::Cancelled) {
                 $ids = DB::table('participants')->whereIn('registration_id', $active->where('state', 'confirmed')->pluck('id'))->pluck('user_id');
-                Journal::tell($ids, "«$e->name» — ".$next->label());
+                Journal::tell($ids, "«{$e->name}» — ".$next->label());
             }
             DB::table('events')->where('id', $id)->update($changes);
             DB::table('transitions')->insert(['event_id' => $id, 'user_id' => $auto ? null : auth()->id(), 'previous' => $old->value, 'state' => $next->value, 'comment' => $comment]);
@@ -74,7 +74,7 @@ class EventStatusService extends Platform
             self::check(! array_diff($present, $q->pluck('id')->all()), 'Пользователь не входит в снимок.');
             $q->update(['present' => false]);
             $q->whereIn('id', $present)->update(['present' => true]);
-            Journal::record('Посещаемость','events',$id,['present' => $before],compact('present'));
+            Journal::record('Посещаемость', 'events', $id, ['present' => $before], compact('present'));
             DB::afterCommit(fn () => Cache::forget('stats'));
         });
     }

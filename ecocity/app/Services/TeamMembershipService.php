@@ -79,7 +79,7 @@ class TeamMembershipService extends Platform
                 self::check(now()->gte($until), __('eco.repeat', ['team' => $team->name, 'datetime' => self::date($until)]));
             }
             DB::table('requests')->insert(['team_id' => $id, 'user_id' => $user->id]);
-            Journal::tell(self::members($id)->where('captain', 1)->pluck('user_id'), "Новая заявка от $user->name в «$team->name».");
+            Journal::tell(self::members($id)->where('captain', 1)->pluck('user_id'), "Новая заявка от $user->name в «{$team->name}».");
         }, 5);
     }
 
@@ -95,7 +95,7 @@ class TeamMembershipService extends Platform
             if ($approve) {
                 $this->join($team, $user);
             }
-            Journal::tell([$user->id], "Заявка в «$team->name» ".($approve ? 'одобрена.' : 'отклонена.')." $comment");
+            Journal::tell([$user->id], "Заявка в «{$team->name}» ".($approve ? 'одобрена.' : 'отклонена.')." $comment");
         }, 5);
     }
 
@@ -134,13 +134,13 @@ class TeamMembershipService extends Platform
             if ($before === 1) {
                 DB::table('teams')->where('id', $team)->update(['ended' => now()]);
                 $this->invalidate(DB::table('requests')->where('team_id', $team));
-                DB::table('invites')->where('team_id',$team)->update(['revoked' => 1]);
+                DB::table('invites')->where('team_id', $team)->update(['revoked' => 1]);
                 DB::afterCommit(fn () => Cache::forget('stats'));
             }
             if (! $self) {
-                Journal::tell([$user],"Вы исключены из команды. $reason");
+                Journal::tell([$user], "Вы исключены из команды. $reason");
             }
-            Journal::record('Выход из команды','memberships',$member->id,[],$changes);
+            Journal::record('Выход из команды', 'memberships', $member->id, [], $changes);
         }, 5);
     }
 }
