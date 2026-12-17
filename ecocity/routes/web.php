@@ -69,3 +69,11 @@ Route::middleware('auth')->prefix('teams')->controller(TeamController::class)->g
     Route::post('/{id}/transfer/{user}', 'transfer')->middleware('can:captain,id');
     Route::post('/{id}/remove/{user}', 'remove');
 });
+use App\Http\Controllers\InviteController;
+
+Route::get('/invite/{token}', [InviteController::class, 'show']);
+Route::middleware('auth')->controller(InviteController::class)->group(function () {
+    Route::post('/invite/{token}', 'accept');
+    Route::post('/teams/{id}/invites', 'create');
+    Route::post('/teams/{id}/invites/{invite}', 'revoke');
+});
