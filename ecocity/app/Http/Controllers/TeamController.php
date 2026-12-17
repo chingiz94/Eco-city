@@ -96,8 +96,8 @@ class TeamController extends Controller
     public function remove(int $id, int $user)
     {
         Gate::authorize('account');
-        $this->service->leave($id,$user);
+        $this->service->leave($id, $user);
 
-        return redirect($user === auth()->id() ? '/teams' : "/teams/$id")->with('ok','Участие завершено.');
+        return redirect($user === auth()->id() ? '/teams' : "/teams/$id")->with('ok', 'Участие завершено.');
     }
 }
