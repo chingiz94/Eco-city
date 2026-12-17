@@ -95,3 +95,10 @@ use App\Http\Controllers\RegistrationController;
 
 Route::post('/events/{id}/registrations', [RegistrationController::class, 'store'])->middleware(['auth', 'can:volunteer'])->whereNumber('id');
 Route::delete('/events/{id}/registrations/{reg}', [RegistrationController::class, 'cancel'])->middleware('auth')->whereNumber(['id', 'reg']);
+use App\Http\Controllers\ActivityController;
+
+Route::middleware('auth')->controller(ActivityController::class)->group(function () {
+    Route::get('/notifications', 'notifications');
+    Route::post('/notifications/read/{id?}', 'read')->whereNumber('id');
+    Route::get('/audit', 'audit')->middleware('can:admin');
+});
