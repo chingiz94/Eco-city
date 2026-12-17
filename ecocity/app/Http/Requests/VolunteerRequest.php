@@ -15,7 +15,7 @@ class VolunteerRequest extends IdentityRequest
             return [];
         }
 
-        return parent::rules() + ['format' => 'required|in:solo,team', 'team' => 'exclude_unless:format,team|required|string|max:50', 'direction_id' => 'required|exists:directions,id', 'availability' => 'required|array|min:1', 'availability.*' => [Rule::in(self::TIMES)], 'comment' => 'nullable|string|max:1000', 'consent' => 'accepted'];
+        return parent::rules() + ['format' => 'required|in:solo,team', 'team' => 'exclude_unless:format,team|required|string|max:50', 'direction_id' => 'required|integer|exists:directions,id', 'availability' => 'required|array|min:1', 'availability.*' => [Rule::in(self::TIMES)], 'comment' => 'nullable|string|max:1000', 'consent' => 'accepted'];
     }
 
     public function applicationData(): array

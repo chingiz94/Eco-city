@@ -12,6 +12,9 @@ class IdentityRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if (array_filter($this->only(['name', 'email', 'phone']), 'is_array')) {
+            return;
+        }
         $phone = preg_replace('/[ \(\)\-]/', '', (string) $this->string('phone'));
         $this->merge(['phone' => preg_replace('/^(?:\+?7|8)(\d{10})$/', '+7$1', $phone), 'name' => Str::squish($this->string('name')), 'email' => Str::lower($this->string('email'))]);
     }
@@ -20,7 +23,7 @@ class IdentityRequest extends FormRequest
     {
         $id = $this->user()?->id;
 
-        return ['name' => ['required', 'string', 'max:100', 'regex:/^\pL+(?:-\pL+)*(?: \pL+(?:-\pL+)*)+$/u'], 'phone' => ['required', 'regex:/^\+7\d{10}$/', Rule::unique('users')->ignore($id)], 'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($id)]] + ($this->is('register') ? ['password' => self::PASSWORD] : []);
+        return ['name' => ['required', 'string', 'max:100', 'regex:/^\pL+(?:-\pL+)*(?: \pL+(?:-\pL+)*)+$/u'], 'phone' => ['required', 'string', 'regex:/^\+7\d{10}$/', Rule::unique('users')->ignore($id)], 'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($id)]] + ($this->is('register') ? ['password' => self::PASSWORD] : []);
     }
 
     public function messages(): array

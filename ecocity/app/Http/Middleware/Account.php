@@ -9,7 +9,7 @@ class Account
     public function handle($request, $next)
     {
         if ($user = $request->user()) {
-            if ($user->blocked) {
+            if ($user->blocked !== null) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();

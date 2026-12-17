@@ -1,8 +1,21 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\ApplicationController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\InviteController;
+use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\StatusController;
+use App\Http\Controllers\TeamController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+
+foreach (['id', 'user', 'item', 'invite', 'reg'] as $key) {
+    Route::pattern($key, '[1-9][0-9]{0,17}');
+}
 
 Route::get('/', [SiteController::class, 'home']);
 Route::get('/about', [SiteController::class, 'about']);
@@ -21,7 +34,6 @@ Route::middleware('auth')->group(function () {
     Route::view('/profile/password', 'auth', ['title' => 'Смена пароля']);
     Route::post('/profile/password', [AccountController::class, 'password']);
 });
-use App\Http\Controllers\ApplicationController;
 
 Route::view('/volunteer', 'volunteer');
 Route::view('/volunteer/thanks', 'thanks');
@@ -55,7 +67,6 @@ Route::get('/sitemap.xml', function () {
 
     return response($xml->outputMemory(), 200, ['Content-Type' => 'application/xml']);
 });
-use App\Http\Controllers\TeamController;
 
 Route::middleware('auth')->prefix('teams')->controller(TeamController::class)->group(function () {
     Route::get('/', 'index');
@@ -69,7 +80,6 @@ Route::middleware('auth')->prefix('teams')->controller(TeamController::class)->g
     Route::post('/{id}/transfer/{user}', 'transfer')->middleware('can:captain,id');
     Route::post('/{id}/remove/{user}', 'remove');
 });
-use App\Http\Controllers\InviteController;
 
 Route::get('/invite/{token}', [InviteController::class, 'show']);
 Route::middleware('auth')->controller(InviteController::class)->group(function () {
@@ -77,7 +87,6 @@ Route::middleware('auth')->controller(InviteController::class)->group(function (
     Route::post('/teams/{id}/invites', 'create');
     Route::post('/teams/{id}/invites/{invite}', 'revoke');
 });
-use App\Http\Controllers\EventController;
 
 Route::middleware(['auth', 'can:admin'])->prefix('events')->controller(EventController::class)->group(function () {
     Route::get('/new', 'form');
@@ -86,30 +95,25 @@ Route::middleware(['auth', 'can:admin'])->prefix('events')->controller(EventCont
     Route::post('/{id}', 'save')->whereNumber('id');
     Route::delete('/{id}', 'delete')->whereNumber('id');
 });
-use App\Http\Controllers\StatusController;
 
 foreach (['status', 'attendance'] as $action) {
     Route::post('/events/{id}/'.$action, [StatusController::class, 'update'])->whereNumber('id')->middleware(['auth', 'can:admin']);
 }
-use App\Http\Controllers\RegistrationController;
 
 Route::post('/events/{id}/registrations', [RegistrationController::class, 'store'])->middleware(['auth', 'can:volunteer'])->whereNumber('id');
 Route::delete('/events/{id}/registrations/{reg}', [RegistrationController::class, 'cancel'])->middleware('auth')->whereNumber(['id', 'reg']);
-use App\Http\Controllers\ActivityController;
 
 Route::middleware('auth')->controller(ActivityController::class)->group(function () {
     Route::get('/notifications', 'notifications');
     Route::post('/notifications/read/{id?}', 'read')->whereNumber('id');
     Route::get('/audit', 'audit')->middleware('can:admin');
 });
-use App\Http\Controllers\UserController;
 
 Route::middleware(['auth', 'can:admin'])->controller(UserController::class)->group(function () {
     Route::get('/users', 'index');
     Route::get('/users/export.csv', 'index');
     Route::match(['POST', 'DELETE'], '/users/{id}/block', 'block')->whereNumber('id');
 });
-use App\Http\Controllers\ReportController;
 
 Route::middleware(['auth', 'can:admin'])->controller(ReportController::class)->group(function () {
     Route::get('/reports', 'index');
