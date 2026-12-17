@@ -86,3 +86,8 @@ Route::middleware(['auth', 'can:admin'])->prefix('events')->controller(EventCont
     Route::post('/{id}', 'save')->whereNumber('id');
     Route::delete('/{id}', 'delete')->whereNumber('id');
 });
+use App\Http\Controllers\StatusController;
+
+foreach (['status', 'attendance'] as $action) {
+    Route::post('/events/{id}/'.$action, [StatusController::class, 'update'])->whereNumber('id')->middleware(['auth', 'can:admin']);
+}
