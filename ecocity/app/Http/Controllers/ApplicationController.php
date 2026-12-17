@@ -43,6 +43,6 @@ class ApplicationController extends Controller
     {
         Gate::authorize('admin');
 
-        return back()->with('ok', $service->decide($id,$r->validated()));
+        return back()->with('ok', $service->decide($id, $r->validated()));
     }
 }

@@ -56,6 +56,6 @@ class SiteController extends Controller
         $people = DB::table('participants as p')->join('users as u', 'u.id', 'p.user_id')->whereIn('registration_id', $regs->pluck('id'))->get(['p.*', 'u.name'])->groupBy('registration_id');
         $history = DB::table('transitions as t')->leftJoin('users as u', 'u.id', 't.user_id')->where('event_id', $id)->orderByDesc('t.id')->get(['t.*', 'u.name']);
 
-        return view('event',compact('event','regs','people','history'));
+        return view('event', compact('event', 'regs', 'people', 'history'));
     }
 }

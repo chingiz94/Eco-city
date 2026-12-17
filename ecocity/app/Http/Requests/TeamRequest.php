@@ -10,7 +10,7 @@ class TeamRequest extends FormRequest
 {
     protected function prepareForValidation(): void
     {
-        if ($this->has('name')) {
+        if (is_string($this->input('name'))) {
             $this->merge(['name' => Str::squish($this->string('name'))]);
         }
     }

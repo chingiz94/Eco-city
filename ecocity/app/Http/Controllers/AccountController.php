@@ -53,6 +53,7 @@ class AccountController extends Controller
     public function logout(Request $r)
     {
         Gate::authorize('account');
+        Journal::record('Выход', 'users', Auth::id());
         Auth::logout();
         $r->session()->invalidate();
         $r->session()->regenerateToken();
@@ -92,6 +93,6 @@ class AccountController extends Controller
         $preferences = DB::table('applications as a')->join('directions as d', 'd.id', 'a.direction_id')->where('user_id', $r->user()->id)->first(['d.name', 'a.availability']);
         $events = DB::table('participants as p')->join('registrations as r', 'p.registration_id', 'r.id')->join('events as e', 'e.id', 'r.event_id')->where('p.user_id', $r->user()->id)->where('r.state', 'confirmed')->where(fn ($q) => $q->where('e.state', 'done')->orWhere('e.starts', '>', now()))->orderByDesc('starts')->get(['e.*', 'p.present']);
 
-        return view('profile',compact('team','events','preferences'));
+        return view('profile', compact('team', 'events', 'preferences'));
     }
 }

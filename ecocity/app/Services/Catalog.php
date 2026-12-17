@@ -44,7 +44,7 @@ class Catalog
             'Волонтёров' => DB::table('users')->where('admin', 0)->whereNull('blocked')->count(),
             'Активных команд' => DB::table('teams')->whereNull('ended')->count(),
             'Проведено акций' => DB::table('events')->where('state', 'done')->count(),
-            'Участий в акциях' => DB::table('participants as p')->join('registrations as r', 'p.registration_id', 'r.id')->join('events as e', 'e.id', 'r.event_id')->where('e.state', 'done')->where('r.state','confirmed')->where('present',1)->count(),
+            'Участий в акциях' => DB::table('participants as p')->join('registrations as r', 'p.registration_id', 'r.id')->join('events as e', 'e.id', 'r.event_id')->where('e.state', 'done')->where('r.state', 'confirmed')->where('present', 1)->count(),
         ]);
     }
 }
