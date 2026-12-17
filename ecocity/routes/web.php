@@ -22,3 +22,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/password', [AccountController::class, 'password']);
     Route::redirect('/teams', '/profile');
 });
+use App\Http\Controllers\ApplicationController;
+
+Route::view('/volunteer', 'volunteer');
+Route::view('/volunteer/thanks', 'thanks');
+Route::post('/volunteer', [ApplicationController::class, 'store'])->middleware('guest');
+Route::middleware(['auth', 'can:admin'])->group(function () {
+    Route::get('/applications', [ApplicationController::class, 'index']);
+    Route::post('/applications/{id}', [ApplicationController::class, 'review'])->whereNumber('id');
+});
