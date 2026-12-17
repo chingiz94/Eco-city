@@ -77,3 +77,12 @@ Route::middleware('auth')->controller(InviteController::class)->group(function (
     Route::post('/teams/{id}/invites', 'create');
     Route::post('/teams/{id}/invites/{invite}', 'revoke');
 });
+use App\Http\Controllers\EventController;
+
+Route::middleware(['auth', 'can:admin'])->prefix('events')->controller(EventController::class)->group(function () {
+    Route::get('/new', 'form');
+    Route::get('/{id}/edit', 'form')->whereNumber('id');
+    Route::post('/', 'save');
+    Route::post('/{id}', 'save')->whereNumber('id');
+    Route::delete('/{id}', 'delete')->whereNumber('id');
+});
