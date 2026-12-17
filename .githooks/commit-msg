@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+php -r '
+$s=trim(fgets(fopen($argv[1],"r")));
+if(preg_match("/^(Merge |Revert )/",$s)||is_file(".git/MERGE_HEAD"))exit(0);
+if(mb_strlen($s)>72 || !preg_match("/^(feat|fix|test|refactor|docs|style|perf|chore|build)\\((auth|teams|invites|events|registrations|waitlist|notifications|audit|reports|db|site)\\)!?: (?!fix$|update$|wip$|123$|правки$|final2?$).+[^. ]$/iu",$s)){
+fwrite(STDERR,"Нужен заголовок до 72 символов, например feat(site): добавь карту сайта\n");exit(1);}
+' "$1"
